@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start</title>
+<style>
+:root{color-scheme:light dark;--ink:#14161c;--soft:rgba(20,22,28,.72);--glass:rgba(255,255,255,.42);--glass-hi:rgba(255,255,255,.62);--rim:rgba(255,255,255,.75);--line:rgba(20,22,28,.12);--shade:0 10px 34px rgba(30,40,80,.16);--accent:#0a66e0;--solid:#f7f8fb}
+:root[data-look=dark]{color-scheme:dark;--ink:#fff;--soft:rgba(255,255,255,.78);--glass:rgba(40,44,60,.42);--glass-hi:rgba(74,80,104,.55);--rim:rgba(255,255,255,.22);--line:rgba(255,255,255,.14);--shade:0 10px 34px rgba(0,0,0,.4);--accent:#6db0ff;--solid:#1d2030}
+:root[data-look=light]{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{min-height:100%;font:400 14px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);background:var(--top,#dcecff);display:flex;flex-direction:column;align-items:center;padding:clamp(28px,8vh,96px) 24px 96px;-webkit-font-smoothing:antialiased}
+#wall{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 0 0 .5px var(--rim),inset 0 1px 0 var(--rim),var(--shade)}
+#date{font-size:17px;font-weight:500;color:var(--soft)}
+#clock{font-size:clamp(64px,10vw,104px);font-weight:600;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums}
+#search{width:min(600px,100%);height:52px;border-radius:26px;margin:22px 0 40px;display:flex;align-items:center;gap:10px;padding:0 20px}
+#search svg{flex:none;opacity:.65}
+#q{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font-size:17px}
+#q::placeholder{color:var(--soft)}
+#search:focus-within{background:var(--glass-hi);outline:3px solid var(--accent);outline-offset:1px}
+#tiles{list-style:none;padding:0;width:min(720px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:22px 14px}
+#tiles li{position:relative;text-align:center}
+.tile{display:block;width:100%;padding:0;color:inherit;text-decoration:none;border-radius:18px}
+.ico{width:64px;height:64px;margin:0 auto 8px;border-radius:17px;display:grid;place-items:center;font-size:27px;font-weight:600;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s}
+.tile:active .ico{transform:scale(.95)}
+@media(hover:hover){.tile:hover .ico{background:var(--glass-hi);transform:translateY(-2px)}}
+.name{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.del{position:absolute;top:-7px;left:calc(50% - 42px);width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--solid);font-size:15px;line-height:1;display:none}
+.editing .del{display:block}
+#add{display:none}.editing #add{display:block}
+#edit{position:fixed;right:20px;bottom:20px;height:34px;padding:0 17px;border-radius:17px;font-weight:500}
+#panel{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 210px);border-radius:24px;padding:14px;display:none;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.editing #panel{display:flex}
+.walls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wall{width:92px;padding:0;font-size:12px;font-weight:500}
+.wall i{display:block;height:56px;border-radius:11px;background:center/cover;margin-bottom:5px;box-shadow:inset 0 0 0 .5px var(--line)}
+.wall[aria-pressed=true] i{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border-radius:16px;background:var(--line);padding:3px}
+.seg button{height:28px;padding:0 13px;border-radius:14px;font-size:13px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--solid)}
+dialog{margin:auto;border:0;border-radius:24px;padding:24px;width:min(360px,90vw);background:var(--solid);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.28)}
+dialog h2{font-size:18px;font-weight:600;margin-bottom:14px}
+dialog label{display:block;font-size:13px;font-weight:500;margin-bottom:12px}
+dialog input{display:block;width:100%;height:38px;margin-top:5px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:none;font-size:15px}
+#err{color:#d1342f;font-size:13px;min-height:19px}
+:root[data-look=dark] #err{color:#ff8a84}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.row button{height:34px;padding:0 16px;border-radius:17px;font-weight:500;background:var(--line)}
+.row .go{background:#0a66e0;color:#fff}
+@media(max-width:820px){#panel{bottom:66px;max-width:calc(100% - 32px)}.wall{width:70px}.wall i{height:42px}.editing{padding-bottom:260px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<p id="date"></p>
+<h1 id="clock"></h1>
+<form id="search" class="glass" role="search">
+<svg width="19" height="19" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.6 12.6 17 17"/></svg>
+<input id="q" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search Google or enter a website" aria-label="Search Google or enter a website">
+</form>
+<ul id="tiles" aria-label="Favorites"></ul>
+<div id="panel" class="glass">
+<div class="walls" id="walls" role="group" aria-label="Wallpaper"></div>
+<div class="seg" id="look" role="group" aria-label="Appearance"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+</div>
+<button id="edit" class="glass" aria-expanded="false">Edit</button>
+<dialog id="dlg"><form method="dialog" id="f"><h2>Add favorite</h2>
+<label>Address<input id="u" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Name<input id="n" dir="auto" autocomplete="off"></label><p id="err" role="alert"></p>
+<div class="row"><button type="button" id="cancel">Cancel</button><button class="go">Add</button></div></form></dialog>
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement;
+// Top colors tint Safari's toolbar to match each wallpaper.
+const WALLS={Fold:['#fde3d6','#2a0f33'],Flute:['#e8f3f9','#05070c'],Ridge:['#80b4ea','#080c20'],Meridian:['#f3f9ff','#03060f'],Silk:['#e2dcf5','#14143a']};
+const S={wall:'Ridge',look:'auto',links:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('start')||'{}'))}catch(e){}
+if(!Object.hasOwn(WALLS,S.wall))S.wall='Ridge';
+if(!Array.isArray(S.links))S.links=[];
+// Drop the original sample favorites from settings saved earlier; favorites added by hand stay.
+const SAMPLES=[['YouTube','https://www.youtube.com/'],['Gmail','https://mail.google.com/'],['GitHub','https://github.com/'],['Claude','https://claude.ai/'],['Drive','https://drive.google.com/'],['Calendar','https://calendar.google.com/']].map(String);if(S.v!==2){S.links=S.links.filter(l=>!SAMPLES.includes(String(l)));S.v=2;try{localStorage.setItem('start',JSON.stringify(S))}catch(e){}}
+const save=()=>{try{localStorage.setItem('start',JSON.stringify(S))}catch(e){}};
+const today=new Date().toDateString();if(S.day!==today){const w=Object.keys(WALLS);S.wall=w[(w.indexOf(S.wall)+1)%w.length];S.day=today;save()}
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>S.look==='dark'||(S.look==='auto'&&mq.matches);
+const file=(n,d,t)=>`url("wallpapers/${t?'thumb-':''}${n.toLowerCase()}-${d?'dark':'light'}.jpg")`;
+function toURL(s){s=s.trim();if(!s||/\s/.test(s))return null;
+  const web=/^https?:\/\//i.test(s);
+  if(!web&&!/^(localhost|[^\s/:?#@]+\.[^\s/:?#@.]{2,}|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#]|$)/i.test(s))return null;
+  try{return new URL(web?s:(/^(localhost|\d+\.)/.test(s)?'http://':'https://')+s).href}catch(e){return null}}
+function paint(){const d=isDark();root.dataset.look=d?'dark':'light';
+  root.style.setProperty('--top',WALLS[S.wall][+d]);$('#wall').style.backgroundImage=file(S.wall,d);
+  $('#walls').replaceChildren(...Object.keys(WALLS).map(n=>{const b=document.createElement('button'),i=document.createElement('i');b.className='wall';i.style.backgroundImage=file(n,d,1);b.append(i,n);b.setAttribute('aria-pressed',n===S.wall);b.onclick=()=>{S.wall=n;save();paint();[...$('#walls').children].find(x=>x.textContent===n).focus()};return b}));
+  for(const b of $('#look').children)b.setAttribute('aria-pressed',b.dataset.v===S.look)}
+function tile(el,letter,name){const i=document.createElement('span'),t=document.createElement('span');i.className='ico glass';i.textContent=letter;i.ariaHidden='true';t.className='name';t.textContent=name;t.dir='auto';el.className='tile';el.append(i,t);return el}
+function links(){const ul=$('#tiles');ul.replaceChildren(...S.links.map(([n,u],k)=>{const li=document.createElement('li'),a=document.createElement('a');a.href=toURL(u)||'#';tile(a,[...n][0]?.toUpperCase()||'•',n);
+    const x=document.createElement('button');x.className='del';x.textContent='×';x.setAttribute('aria-label','Remove '+n);x.onclick=()=>{S.links.splice(k,1);save();links()};li.append(a,x);return li}));
+  const li=document.createElement('li');li.id='add';const b=tile(document.createElement('button'),'+','Add');b.onclick=()=>{$('#f').reset();$('#err').textContent='';$('#dlg').showModal()};li.append(b);ul.append(li)}
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M$/i,'');$('#date').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});setTimeout(tick,60050-d%60000)}
+$('#search').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(v)location.href=toURL(v)||'https://www.google.com/search?q='+encodeURIComponent(v)};
+$('#edit').onclick=()=>{const on=document.body.classList.toggle('editing');$('#edit').textContent=on?'Done':'Edit';$('#edit').setAttribute('aria-expanded',on)};
+$('#look').onclick=e=>{const v=e.target.dataset.v;if(v){S.look=v;save();paint()}};
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#f').onsubmit=e=>{const u=toURL($('#u').value);if(!u){e.preventDefault();$('#err').textContent='Enter a web address, like example.com';$('#u').focus();return}
+  S.links.push([$('#n').value.trim()||new URL(u).hostname.replace(/^www\./,''),u]);save();links()};
+mq.addEventListener('change',paint);
+paint();links();tick();$('#q').focus();
+</script>
+</body>
+</html>
